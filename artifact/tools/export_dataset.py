@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Export the labelled captures to the artifact's data format, pseudonymised.
 
-    python tools/export_dataset.py PICKLE JOIN_LOG_CSV OUT_DIR
+    python tools/export_dataset.py PICKLE JOIN_LOG_CSV OUT_DIR [BOT_PREFIX]
 
 PICKLE is the {capture: packet table} dictionary built by the analysis notebook;
-JOIN_LOG_CSV the game's join log (player_ip_map.csv). Writes
+JOIN_LOG_CSV the game's join log (player_ip_map.csv); BOT_PREFIX, optional, the
+start of the machine names of the bot clients. Writes
 
     OUT_DIR/sessions/<capture>.csv.gz   only the columns the artifact reads
     OUT_DIR/player_ip_map.csv           join events: timestamp, ip_port, name_expanded, base_name
@@ -14,7 +15,7 @@ Pseudonymisation:
     capture and in the join log. Addresses are numbered in a random order that is not
     stored, so the mapping cannot be inverted;
   * every machine name becomes a player id (P01, P02, ... in order of first join;
-    the Grid'5000 bot clients become BOT1, BOT2);
+    the bot clients become BOT1, BOT2, ...);
   * packet payloads, geolocation and every other column are dropped, and so are
     the join events of matches that are not among the captures.
 Ports and timestamps are kept: the flows and the attribution of flows to players
@@ -31,7 +32,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from laguard.dataset import REQUIRED, epoch_seconds, session_name  # noqa: E402
 from laguard.players import machine_name  # noqa: E402
 
-BOT_PREFIX = "parasilo"          # Grid'5000 nodes running bot clients
 
 
 def ip_map(tables, join_log):
@@ -45,11 +45,11 @@ def ip_map(tables, join_log):
     return {ip: f"10.{1 + i // 65025}.{1 + i // 255 % 255}.{1 + i % 255}" for i, ip in enumerate(ips)}
 
 
-def name_map(join_log):
+def name_map(join_log, bot_prefix=None):
     first = join_log.assign(who=join_log.base_name.map(machine_name)).sort_values("t").drop_duplicates("who")
     out, n_player, n_bot = {}, 0, 0
     for who in first.who:
-        if who.lower().startswith(BOT_PREFIX):
+        if bot_prefix and who.lower().startswith(bot_prefix.lower()):
             n_bot += 1
             out[who] = f"BOT{n_bot}"
         else:
@@ -58,7 +58,7 @@ def name_map(join_log):
     return out
 
 
-def main(pickle_path, join_log_path, out_dir):
+def main(pickle_path, join_log_path, out_dir, bot_prefix=None):
     os.makedirs(os.path.join(out_dir, "sessions"), exist_ok=True)
     with open(pickle_path, "rb") as fh:
         tables = pickle.load(fh)
@@ -72,7 +72,7 @@ def main(pickle_path, join_log_path, out_dir):
     captured = {session_name(pd.Timestamp(k)) for k in tables}
     log = log[log.t.notna() & log.session.map(lambda s: session_name(pd.Timestamp(s))).isin(captured)]
 
-    ips, names = ip_map(tables, log), name_map(log)
+    ips, names = ip_map(tables, log), name_map(log, bot_prefix)
 
     for key, df in tables.items():
         out = df[REQUIRED].copy()
@@ -95,6 +95,6 @@ def main(pickle_path, join_log_path, out_dir):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     main(*sys.argv[1:])

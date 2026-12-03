@@ -14,10 +14,10 @@ python reproduce.py --data ../dataset --out results
 
 | | |
 |---|---|
-| Captures (matches) | 47, recorded on 5 days between 2026-02-20 and 2026-11-05 |
+| Captures (matches) | 47, in 6 sessions recorded on 5 days between 2026-02-20 and 2026-11-05 (sessions 3 and 4 ran in parallel) |
 | Packets | 4,938,397 (2,745,770 client to server, 2,192,627 server to client) |
 | Flows (one client connection in one match) | 365 |
-| Players | 41 machines: 39 human players (`P01`–`P39`) and 2 bot clients (`BOT1`, `BOT2`) |
+| Player ids in the join log | 41 machines: 39 human (`P01`–`P39`) and 2 running bot clients (`BOT1`, `BOT2`). Ids identify machines, not people |
 | Join events | 1,115 |
 | Attack segments on the 351 evaluated flows | 272 lag switch, 117 DoS |
 
@@ -30,7 +30,11 @@ dataset/
   sessions/<capture>.csv.gz   one file per capture, named after its start time (UTC),
                               e.g. 2026-02-20_15-08-37.csv.gz
   player_ip_map.csv           the game's join log: which player joined from which address
+  sessions.csv                which session and match each capture belongs to
 ```
+
+`sessions.csv` has the columns `session` (1–6), `match` (1, 2, … within the session,
+in recording order) and `capture` (the file name in `sessions/`, without `.csv.gz`).
 
 ## `sessions/<capture>.csv.gz`
 

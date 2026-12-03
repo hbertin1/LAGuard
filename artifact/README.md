@@ -5,7 +5,7 @@ This repository reproduces every table, figure and number of the evaluation of
 (`LAGuard_LS`) and of DoS attacks against players (`LAGuard_DDoS`) in Unreal Engine
 games, from the labelled packet captures.
 
-One command regenerates everything in under a minute on a 16-core machine:
+One command regenerates everything in one to two minutes on a 16-core machine:
 
 ```bash
 pip install -r requirements.txt
@@ -59,7 +59,7 @@ directly as `data/sessions.pkl`, with identical results.
 |---|---|---|
 | Fig. median benign client IAT (all flows) | `figures/benign_iat_median.pdf` | `dataset.client_iat_stats`, `figures.py` |
 | Fig. worst-case benign client IAT (evaluated flows) | `figures/benign_iat_worst.pdf` | same |
-| Flow selection (373 flows, 358 evaluated) | `benign_iat_stats.csv`, `numbers.md` | `dataset.select_flows` |
+| Flow selection (359 flows, 351 evaluated) | `benign_iat_stats.csv`, `numbers.md` | `dataset.select_flows` |
 | Table I, detection results and CV | `tables/detection.tex`, `.csv` | `experiments.py`, `scoring.summary_row` |
 | Fig. detected segments within an FP budget | `figures/budget.tex`, `.csv` | `scoring.budget_curve` |
 | Table, attribution of attack segments | `tables/confusion.tex`, `.csv` | `scoring.attribution` |
