@@ -1,0 +1,6 @@
+Binaries/
+Intermediate/
+Tools/LAGuardReplay/LAGuardReplay
+Tools/LAGuardReplay/*.exe
+Tools/LAGuardReplay/*.obj
+Tools/LAGuardReplay/*.o

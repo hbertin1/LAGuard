@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "LAGuard",
+	"Description": "LAGuard (Loss-And-Gap guard): server-side detection of lag switches (LAGuard_LS) and of DoS attacks against players (LAGuard_DDoS) from the headers of the clients' packets.",
+	"Category": "Networking",
+	"CreatedBy": "Anonymous",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"EngineVersion": "5.7.0",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "LAGuard",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault",
+			"PlatformAllowList": [
+				"Win64",
+				"Linux"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "OnlineSubsystemUtils",
+			"Enabled": true
+		}
+	]
+}
